@@ -22,15 +22,7 @@ ENTITY ControlUnit IS
 END ControlUnit;
 
 ARCHITECTURE behave OF ControlUnit IS
-    TYPE state_type IS (
-        S_FETCH,
-        S_DECODE,
-        S_EXEC_ALU,
-        S_EXEC_LOAD,
-        S_EXEC_STORE,
-        S_EXEC_JUMP,
-        S_EXEC_NOP
-    );
+    type state_type is (FETCH, DECODE, FETCH_ADDR, EXECUTE);
     SIGNAL current_state, next_state : state_type;
 BEGIN
     -- Registro de estado síncrono
