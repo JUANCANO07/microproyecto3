@@ -39,14 +39,9 @@ BEGIN
     PROCESS (current_state, opcode)
     BEGIN
         -- Valores por defecto en cada ciclo para evitar latches
-        pc_inc <= '0';
-        pc_load <= '0';
-        ir_load <= '0';
-        reg_we <= '0';
-        ram_we <= '0';
-        mux_reg_src <= '0';
-        alu_sel <= "000";
-        next_state <= S_FETCH;
+         pc_inc <= '0'; pc_load <= '0'; ir_load <= '0'; addr_en <= '0';
+        reg_we <= '0'; ram_we <= '0'; mux_reg_src <= '0';
+        alu_sel <= "000"; next_state <= FETCH;
 
         CASE current_state IS
                 -- 1. Búsqueda de instrucción (Fetch)
