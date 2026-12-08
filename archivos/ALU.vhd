@@ -26,10 +26,7 @@ begin
             when "001" => res_uns <= a_uns - b_uns;
             when "010" => res_uns <= a_uns and b_uns;
             when "011" => res_uns <= a_uns or b_uns;
-            when "100" => res_uns <= a_uns xor b_uns;
-            when "101" => res_uns <= not a_uns;
-            when "110" => res_uns <= a_uns + 1;
-            when "111" => res_uns <= a_uns - 1;
+            when "100" => res_uns <= not a_uns;
             when others => res_uns <= (others => '0');
         end case;
     end process;
