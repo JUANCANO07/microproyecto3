@@ -1,35 +1,32 @@
--- ============================================================================
--- MÓDULO: Registro8Bit.vhd
--- DESCRIPCIÓN: Registro de 8 bits con habilitación de carga (load_en).
---              Se utiliza como Instruction Register (IR) para retener la
---              instrucción actual durante los ciclos de Decode y Execute.
--- ============================================================================
-LIBRARY ieee;
-USE ieee.std_logic_1164.ALL;
+library ieee; 
+use ieee.std_logic_1164.all; 
+use ieee.numeric_std.all; 
 
-ENTITY Registro8Bit IS
-    PORT (
-        clk : IN STD_LOGIC; -- Reloj del sistema
-        rst_n : IN STD_LOGIC; -- Reset asíncrono (activo bajo)
-        load_en : IN STD_LOGIC; -- '1' para capturar data_in
-        data_in : IN STD_LOGIC_VECTOR(7 DOWNTO 0); -- Entrada desde la ROM
-        data_out : OUT STD_LOGIC_VECTOR(7 DOWNTO 0) -- Instrucción actual estable
-    );
-END Registro8Bit;
+entity alu is
+  port (
+    operand_a : in  std_logic_vector(7 downto 0); 
+    operand_b : in  std_logic_vector(7 downto 0); 
+    opcode    : in  std_logic_vector(2 downto 0); 
+    result    : out std_logic_vector(7 downto 0); 
+    zero      : out std_logic                     
+  );
+end entity alu;
 
-ARCHITECTURE behave OF Registro8Bit IS
-    SIGNAL reg_data : STD_LOGIC_VECTOR(7 DOWNTO 0);
-BEGIN
-    PROCESS (clk, rst_n)
-    BEGIN
-        IF rst_n = '0' THEN
-            reg_data <= (OTHERS => '0');
-        ELSIF rising_edge(clk) THEN
-            IF load_en = '1' THEN
-                reg_data <= data_in;
-            END IF;
-        END IF;
-    END PROCESS;
+architecture behave of alu is
+  signal res_int : std_logic_vector(7 downto 0); 
+begin
+  process(operand_a, operand_b, opcode)
+  begin
+    case opcode is
+      when "000" => res_int <= std_logic_vector(unsigned(operand_a) + unsigned(operand_b)); 
+      when "001" => res_int <= std_logic_vector(unsigned(operand_a) - unsigned(operand_b)); 
+      when "010" => res_int <= operand_a and operand_b; 
+      when "011" => res_int <= operand_a or operand_b;  
+      when "100" => res_int <= not operand_a;           
+      when others => res_int <= (others => '0');       
+    end case;
+  end process;
 
-    data_out <= reg_data;
-END behave;
+  result <= res_int;                                   
+  zero   <= '1' when res_int = x"00" else '0';         
+end architecture behave;
