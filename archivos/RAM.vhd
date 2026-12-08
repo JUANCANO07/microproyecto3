@@ -1,37 +1,32 @@
--- ============================================================================
--- MÓDULO: MemoriaDatos.vhd
--- DESCRIPCIÓN: Memoria RAM de datos de 16x8 bits con escritura síncrona
---              y lectura combinacional para instrucciones LOAD y STORE.
--- ============================================================================
-LIBRARY ieee;
-USE ieee.std_logic_1164.ALL;
-USE ieee.numeric_std.ALL;
+library ieee;
+use ieee.std_logic_1164.all; 
+use ieee.numeric_std.all; 
 
-ENTITY MemoriaDatos IS
-    PORT (
-        clk : IN STD_LOGIC; -- Reloj del sistema
-        ram_we : IN STD_LOGIC; -- Habilitación de escritura (STORE)
-        address : IN STD_LOGIC_VECTOR(7 DOWNTO 0); -- Dirección de memoria
-        data_in : IN STD_LOGIC_VECTOR(7 DOWNTO 0); -- Dato a escribir en RAM
-        data_out : OUT STD_LOGIC_VECTOR(7 DOWNTO 0) -- Dato leído desde RAM
-    );
-END MemoriaDatos;
+entity ram is
+  port (
+    clk   : in std_logic;               
+    rst   : in std_logic;                    
+    addr  : in std_logic_vector(7 downto 0); 
+    din   : in std_logic_vector(7 downto 0); 
+    wen   : in std_logic;                    
+    dout  : out std_logic_vector(7 downto 0) 
+  );
+end entity ram;
 
-ARCHITECTURE behave OF MemoriaDatos IS
-    TYPE ram_array IS ARRAY (0 TO 15) OF STD_LOGIC_VECTOR(7 DOWNTO 0);
-    SIGNAL RAM_CONTENT : ram_array := (OTHERS => (OTHERS => '0'));
-    SIGNAL addr_int : INTEGER RANGE 0 TO 15;
-BEGIN
-    addr_int <= TO_INTEGER(UNSIGNED(address(3 DOWNTO 0)));
-
-    PROCESS (clk)
-    BEGIN
-        IF rising_edge(clk) THEN
-            IF ram_we = '1' THEN
-                RAM_CONTENT(addr_int) <= data_in;
-            END IF;
-        END IF;
-    END PROCESS;
-
-    data_out <= RAM_CONTENT(addr_int);
-END behave;
+architecture rtl of ram is
+  type ram_type is array (0 to 255) of std_logic_vector(7 downto 0);
+  signal ram_data : ram_type; 
+begin
+  process(clk, rst)
+  begin
+    if rst = '1' then 
+      ram_data <= (others => (others => '0'));
+    elsif rising_edge(clk) then
+      if wen = '1' then
+        ram_data(to_integer(unsigned(addr))) <= din; 
+      end if;
+    end if;
+  end process;
+  
+  dout <= ram_data(to_integer(unsigned(addr)));
+end architecture rtl;
