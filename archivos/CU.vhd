@@ -1,9 +1,4 @@
--- ============================================================================
--- MÓDULO: ControlUnit.vhd
--- DESCRIPCIÓN: Máquina de Estados Finitos (FSM) que implementa el ciclo
---              Fetch -> Decode -> Execute y genera las señales del Control Path.
--- ============================================================================
-LIBRARY ieee;
+
 USE ieee.std_logic_1164.ALL;
 
 ENTITY ControlUnit IS
