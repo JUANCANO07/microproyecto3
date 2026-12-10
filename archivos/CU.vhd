@@ -82,25 +82,4 @@ BEGIN
                 END CASE;
                 next_state <= S_FETCH;
 
-                -- 3B. Ejecución de lectura desde memoria de datos (LOAD Ra, [Rb])
-            WHEN S_EXEC_LOAD =>
-                mux_reg_src <= '1';
-                reg_we <= '1';
-                next_state <= S_FETCH;
-
-                -- 3C. Ejecución de escritura en memoria de datos (STORE Ra, [Rb])
-            WHEN S_EXEC_STORE =>
-                ram_we <= '1';
-                next_state <= S_FETCH;
-
-                -- 3D. Ejecución de salto incondicional (JUMP [Rb])
-            WHEN S_EXEC_JUMP =>
-                pc_load <= '1';
-                next_state <= S_FETCH;
-
-                -- 3E. Sin operación (NOP)
-            WHEN S_EXEC_NOP =>
-                next_state <= S_FETCH;
-        END CASE;
-    END PROCESS;
-END behave;
+   
