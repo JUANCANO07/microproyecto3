@@ -37,8 +37,7 @@ begin
 
   dut : Top_Level
     generic map ( PERIODO_CICLOS => PERIODO )
-    port map (clk, rst_n, switches, led_out, ventilador_out,
-              debug_pc, debug_ir, debug_alu_res, debug_zero);
+    port map (clk, rst_n, switches, led_out, ventilador_out, debug_pc, debug_ir, debug_alu_res, debug_zero);
 
   clk_proc : process
   begin
@@ -54,13 +53,8 @@ begin
   begin
     rst_n <= '0';
     wait for 6 * CLK_PERIOD;
-
-    assert debug_pc = x"00"
-      report "FALLO: PC /= 0 en reset" severity failure;
-
-    assert led_out = '0' and ventilador_out = '0'
-      report "FALLO: salidas /= 0 en reset" severity failure;
-
+    assert debug_pc = x"00" report "FALLO: PC /= 0 en reset" severity failure;
+    assert led_out = '0' and ventilador_out = '0' report "FALLO: salidas /= 0 en reset" severity failure;
     rst_n <= '1';
 
     for i in 0 to 3 loop
@@ -70,40 +64,59 @@ begin
         when 2 => switches <= "010";
         when others => switches <= "011";
       end case;
-
       wait for LAT;
-
-      assert led_out = switches(1)
-        report "FALLO manual: luz, caso " & integer'image(i) severity failure;
-
-      assert ventilador_out = switches(0)
-        report "FALLO manual: ventilacion, caso " & integer'image(i) severity failure;
+      assert led_out = switches(1) report "FALLO manual: luz, caso " & integer'image(i) severity failure;
+      assert ventilador_out = switches(0) report "FALLO manual: ventilacion, caso " & integer'image(i) severity failure;
     end loop;
 
     switches <= "100";
     wait for LAT;
-
-    vio0 := false;
-    vio1 := false;
-
+    vio0 := false; vio1 := false;
     for k in 1 to 3 * PERIODO loop
       wait for CLK_PERIOD;
+      assert led_out = '1' report "FALLO auto: luz /= 1" severity failure;
+      if ventilador_out = '0' then vio0 := true; else vio1 := true; end if;
+    end loop;
+    assert vio0 and vio1 report "FALLO auto: la ventilacion no alterna" severity failure;
 
-      assert led_out = '1'
-        report "FALLO auto: luz /= 1" severity failure;
+    switches <= "100"; wait for 2 * CLK_PERIOD;
+    switches <= "100" or "011";
+    vio0 := false; vio1 := false;
+    for k in 1 to 3 * PERIODO loop
+      wait for CLK_PERIOD;
+      assert led_out = '1' report "FALLO auto con switches: luz /= 1" severity failure;
+      if ventilador_out = '0' then vio0 := true; else vio1 := true; end if;
+    end loop;
+    assert vio0 and vio1 report "FALLO auto con switches: ventilacion dejo de alternar" severity failure;
 
-      if ventilador_out = '0' then
-        vio0 := true;
-      else
-        vio1 := true;
-      end if;
+    switches <= "101";
+    wait for LAT;
+    for k in 1 to PERIODO loop
+      wait for CLK_PERIOD;
+      assert led_out = '1' report "FALLO auto: luz siguio al switch" severity failure;
     end loop;
 
-    assert vio0 and vio1
-      report "FALLO auto: la ventilacion no alterna" severity failure;
+    switches <= "010"; wait for LAT;
+    assert led_out = '1' and ventilador_out = '0' report "FALLO: regreso a manual (luz=1,vent=0)" severity failure;
+    switches <= "001"; wait for LAT;
+    assert led_out = '0' and ventilador_out = '1' report "FALLO: regreso a manual (luz=0,vent=1)" severity failure;
 
+    switches <= "011"; wait for LAT;
+    assert led_out = '1' and ventilador_out = '1' report "FALLO: manual (1,1)" severity failure;
+    rst_n <= '0';
+    wait for 2 ns;
+    assert debug_pc = x"00" report "FALLO: PC /= 0 tras segundo reset" severity failure;
+    assert led_out = '0' and ventilador_out = '0' report "FALLO: salidas /= 0 tras segundo reset" severity failure;
+    wait for 3 * CLK_PERIOD;
+    rst_n <= '1';
+    wait for LAT;
+    assert led_out = '1' and ventilador_out = '1' report "FALLO: reanudacion tras reset" severity failure;
+
+    assert false report "TODAS LAS PRUEBAS PASARON" severity note;
     fin <= true;
     wait;
   end process;
+
+end architecture testbench;
 
 end architecture testbench;
