@@ -13,4 +13,39 @@ entity Top_Level is
     led_out        : out std_logic; -- Salida de iluminación
     ventilador_out : out std_logic; -- Salida de ventilación
     
+    debug_pc       : out std_logic_vector(7 downto 0); -- MODIFICADO: observación del PC
+    debug_ir       : out std_logic_vector(7 downto 0); -- MODIFICADO: observación del IR
+    debug_alu_res  : out std_logic_vector(7 downto 0); -- MODIFICADO: resultado de la ALU
+    debug_zero     : out std_logic                      -- MODIFICADO: bandera Zero de la ALU
   );
+end entity Top_Level;
+
+architecture behave of Top_Level is
+
+  component PC
+    port (
+      clk     : in  std_logic;
+      rst     : in  std_logic;
+      pc_inc  : in  std_logic;
+      pc_load : in  std_logic;
+      data_in : in  std_logic_vector(7 downto 0);
+      pc_out  : out std_logic_vector(7 downto 0)
+    );
+  end component;
+
+  component IR
+    port (
+      clk  : in  std_logic;
+      rst  : in  std_logic;
+      en   : in  std_logic;
+      din  : in  std_logic_vector(7 downto 0);
+      dout : out std_logic_vector(7 downto 0)
+    );
+  end component;
+
+  component rom
+    port (
+      addr : in  std_logic_vector(7 downto 0);
+      dout : out std_logic_vector(7 downto 0)
+    );
+  end component;
