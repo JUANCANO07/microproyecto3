@@ -145,3 +145,52 @@ signal rst_reg     : std_logic_vector(3 downto 0) := (others => '1'); -- Registr
 
   signal contador_auto : unsigned(27 downto 0);
   signal fase_auto     : std_logic; -- MODIFICADO: de 2 bits a 1 bit (fase del temporizador)
+constant PERIODO_AUTO : unsigned(27 downto 0) := to_unsigned(PERIODO_CICLOS, 28); -- MODIFICADO: ahora viene del generic
+
+begin
+
+  process(clk) -- Reset de encendido (sin cambios)
+  begin
+    if rising_edge(clk) then
+      rst_reg <= rst_reg(2 downto 0) & '0';
+    end if;
+  end process;
+
+  rst_interno <= rst_reg(3) or (not rst_n); -- MODIFICADO: se añade el reset externo
+
+  process(clk) -- MODIFICADO: sincronizador de 2 flip-flops para los switches
+  begin
+    if rising_edge(clk) then
+      sw_sync1 <= switches;
+      sw_sync2 <= sw_sync1;
+    end if;
+  end process;
+
+  modo       <= sw_sync2(2);
+  switch_led <= sw_sync2(1);
+  switch_fan <= sw_sync2(0);
+
+  -- MODIFICADO: ya NO se elige entre switches y contador por hardware. El registro de entradas siempre refleja
+  -- los switches y es el programa de la ROM quien decide según el bit de modo.
+  entrada_data <= "00000" & modo & switch_led & switch_fan;
+
+  pc_inst : PC
+    port map (clk => clk, rst => rst_interno, pc_inc => pc_inc, pc_load => pc_load,
+              data_in => addr_reg, pc_out => pc_out);
+
+  ir_inst : IR
+    port map (clk => clk, rst => rst_interno, en => ir_en, din => rom_data, dout => ir_out);
+
+  rom_inst : rom
+    port map (addr => pc_out, dout => rom_data);
+
+  process(clk, rst_interno) -- Registro de captura del byte operando (sin cambios)
+  begin
+    if rst_interno = '1' then
+      addr_reg <= (others => '0');
+    elsif rising_edge(clk) then
+      if addr_en = '1' then
+        addr_reg <= rom_data;
+      end if;
+    end if;
+  end process;
