@@ -50,6 +50,7 @@ begin
   end process;
 
   stimulus : process
+    variable vio0, vio1 : boolean;
   begin
     rst_n <= '0';
     wait for 6 * CLK_PERIOD;
@@ -78,6 +79,28 @@ begin
       assert ventilador_out = switches(0)
         report "FALLO manual: ventilacion, caso " & integer'image(i) severity failure;
     end loop;
+
+    switches <= "100";
+    wait for LAT;
+
+    vio0 := false;
+    vio1 := false;
+
+    for k in 1 to 3 * PERIODO loop
+      wait for CLK_PERIOD;
+
+      assert led_out = '1'
+        report "FALLO auto: luz /= 1" severity failure;
+
+      if ventilador_out = '0' then
+        vio0 := true;
+      else
+        vio1 := true;
+      end if;
+    end loop;
+
+    assert vio0 and vio1
+      report "FALLO auto: la ventilacion no alterna" severity failure;
 
     fin <= true;
     wait;
