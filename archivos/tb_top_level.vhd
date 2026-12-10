@@ -24,6 +24,7 @@ architecture testbench of tb_top_level is
 
   constant CLK_PERIOD : time := 10 ns;
   constant PERIODO    : positive := 100;
+  constant LAT        : time := 80 * CLK_PERIOD;
 
   signal clk            : std_logic := '0';
   signal rst_n          : std_logic := '0';
@@ -60,7 +61,23 @@ begin
       report "FALLO: salidas /= 0 en reset" severity failure;
 
     rst_n <= '1';
-    wait for 10 * CLK_PERIOD;
+
+    for i in 0 to 3 loop
+      case i is
+        when 0 => switches <= "000";
+        when 1 => switches <= "001";
+        when 2 => switches <= "010";
+        when others => switches <= "011";
+      end case;
+
+      wait for LAT;
+
+      assert led_out = switches(1)
+        report "FALLO manual: luz, caso " & integer'image(i) severity failure;
+
+      assert ventilador_out = switches(0)
+        report "FALLO manual: ventilacion, caso " & integer'image(i) severity failure;
+    end loop;
 
     fin <= true;
     wait;
