@@ -49,3 +49,55 @@ architecture behave of Top_Level is
       dout : out std_logic_vector(7 downto 0)
     );
   end component;
+component ram
+    port (
+      clk  : in  std_logic;
+      rst  : in  std_logic;
+      addr : in  std_logic_vector(7 downto 0);
+      din  : in  std_logic_vector(7 downto 0);
+      wen  : in  std_logic;
+      dout : out std_logic_vector(7 downto 0)
+    );
+  end component;
+
+  component Registry
+    port (
+      clk     : in  std_logic;
+      rst     : in  std_logic;
+      addr_w  : in  std_logic_vector(1 downto 0);
+      addr_r1 : in  std_logic_vector(1 downto 0);
+      addr_r2 : in  std_logic_vector(1 downto 0);
+      din     : in  std_logic_vector(7 downto 0);
+      wen     : in  std_logic;
+      dout1   : out std_logic_vector(7 downto 0);
+      dout2   : out std_logic_vector(7 downto 0)
+    );
+  end component;
+
+  component alu
+    port (
+      operand_a : in  std_logic_vector(7 downto 0);
+      operand_b : in  std_logic_vector(7 downto 0);
+      opcode    : in  std_logic_vector(2 downto 0);
+      result    : out std_logic_vector(7 downto 0);
+      zero      : out std_logic -- MODIFICADO
+    );
+  end component;
+
+  component CU
+    port (
+      clk     : in  std_logic;
+      rst     : in  std_logic;
+      opcode  : in  std_logic_vector(7 downto 0);
+      z       : in  std_logic; -- MODIFICADO
+      pc_inc  : out std_logic;
+      pc_load : out std_logic;
+      ir_en   : out std_logic;
+      addr_en : out std_logic;
+      reg_wen : out std_logic;
+      reg_src : out std_logic_vector(1 downto 0); -- MODIFICADO
+      ram_wen : out std_logic;
+      alu_op  : out std_logic_vector(2 downto 0)
+    );
+  end component;
+
