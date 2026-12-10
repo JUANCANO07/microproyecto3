@@ -1,26 +1,22 @@
 
-USE ieee.std_logic_1164.ALL;
-
-ENTITY ControlUnit IS
-    PORT (
-        clk : IN STD_LOGIC; -- Reloj del sistema
-        rst_n : IN STD_LOGIC; -- Reset asíncrono (activo bajo)
-        opcode : IN STD_LOGIC_VECTOR(3 DOWNTO 0); -- Bits [7:4] del IR
-        pc_inc : OUT STD_LOGIC; -- Incrementar PC
-        pc_load : OUT STD_LOGIC; -- Cargar salto en PC
-        ir_load : OUT STD_LOGIC; -- Capturar instrucción en IR
-        reg_we : OUT STD_LOGIC; -- Escribir en Banco de Registros
-        ram_we : OUT STD_LOGIC; -- Escribir en Memoria RAM
-        mux_reg_src : OUT STD_LOGIC; -- '0': ALU_Result, '1': RAM_Out
-        alu_sel : OUT STD_LOGIC_VECTOR(2 DOWNTO 0) -- Operación de la ALU
-    );
-END ControlUnit;
-
-ARCHITECTURE behave OF ControlUnit IS
+library ieee;
+use ieee.std_logic_1164.all; 
+use ieee.numeric_std.all; 
+-- ENTIDAD DE LA UNIDAD DE CONTROL
+entity CU is
+  port (
+    clk     : in  std_logic;                   
+    rst     : in  std_logic;                    
+    reg_src : out std_logic_vector(1 downto 0); 
+    ram_wen : out std_logic;                    
+    alu_op  : out std_logic_vector(2 downto 0) 
+  );
+end entity CU;
+ARCHITECTURE behave OF CU IS
     type state_type is (FETCH, DECODE, FETCH_ADDR, EXECUTE);
     SIGNAL current_state, next_state : state_type;
 BEGIN
-    -- Registro de estado síncrono
+    
     PROCESS (clk, rst_n)
     BEGIN
         IF rst_n = '0' THEN
