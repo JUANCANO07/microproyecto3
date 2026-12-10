@@ -27,16 +27,18 @@ architecture rtl of CU is
   constant OPC_JMP : std_logic_vector(3 downto 0) := x"8";
   constant OPC_JZ  : std_logic_vector(3 downto 0) := x"9"; 
   constant OPC_LDI : std_logic_vector(3 downto 0) := x"A"; 
-BEGIN
-    
-    PROCESS (clk, rst_n)
-    BEGIN
-        IF rst_n = '0' THEN
-            current_state <= S_FETCH;
-        ELSIF rising_edge(clk) THEN
-            current_state <= next_state;
-        END IF;
-    END PROCESS;
+signal op : std_logic_vector(3 downto 0);
+begin
+  op <= opcode(3 downto 0); -- Campo de operación del IR
+
+  process(clk, rst)
+  begin
+    if rst = '1' then
+      state <= FETCH;
+    elsif rising_edge(clk) then
+      state <= next_state;
+    end if;
+  end process;
 
     
     PROCESS (current_state, opcode)
