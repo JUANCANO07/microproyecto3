@@ -45,6 +45,79 @@ begin
       state <= next_state;
     end if;
   end process;
+process(state, op, z)
+  begin
+    -- VALORES POR DEFECTO (evita latches)
+    pc_inc     <= '0';
+    pc_load    <= '0';
+    ir_en      <= '0';
+    addr_en    <= '0';
+    reg_wen    <= '0';
+    reg_src    <= "00";
+    ram_wen    <= '0';
+    alu_op     <= "000";
+    next_state <= FETCH;
+
+    case state is
+      when FETCH => -- Lee la instrucción de la ROM
+        ir_en      <= '1';
+        pc_inc     <= '1';
+        next_state <= DECODE;
+
+      when DECODE => -- MODIFICADO: JZ y LDI también necesitan leer su operando
+        if op = OPC_LD or op = OPC_ST or op = OPC_JMP or op = OPC_JZ or op = OPC_LDI then
+          next_state <= FETCH_ADDR;
+        else
+          next_state <= EXECUTE;
+        end if;
+
+      when FETCH_ADDR => -- Captura el byte siguiente (dirección o dato inmediato)
+        addr_en    <= '1';
+        pc_inc     <= '1';
+        next_state <= EXECUTE;
+
+      when EXECUTE =>
+        case op is
+          when OPC_LD =>
+            reg_wen <= '1';
+            reg_src <= "01"; -- memoria / puertos
+            next_state <= FETCH;
+          when OPC_ST =>
+            ram_wen <= '1';
+            next_state <= FETCH;
+          when OPC_ADD =>
+            alu_op  <= "000"; reg_wen <= '1'; reg_src <= "00";
+            next_state <= FETCH;
+          when OPC_SUB =>
+            alu_op  <= "001"; reg_wen <= '1'; reg_src <= "00";
+            next_state <= FETCH;
+          when OPC_AND =>
+            alu_op  <= "010"; reg_wen <= '1'; reg_src <= "00";
+            next_state <= FETCH;
+          when OPC_OR =>
+            alu_op  <= "011"; reg_wen <= '1'; reg_src <= "00";
+            next_state <= FETCH;
+          when OPC_NOT =>
+            alu_op  <= "100"; reg_wen <= '1'; reg_src <= "00";
+            next_state <= FETCH;
+          when OPC_JMP =>
+            pc_load <= '1';
+            next_state <= FETCH;
+          when OPC_JZ => -- NUEVA: salto condicional; usa el valor ACTUAL del registro Ra (no una bandera vieja)
+            if z = '1' then
+              pc_load <= '1';
+            end if;
+            next_state <= FETCH;
+          when OPC_LDI => -- NUEVA: carga inmediata
+            reg_wen <= '1';
+            reg_src <= "10"; -- dato inmediato capturado en addr_reg
+            next_state <= FETCH;
+          when others =>
+            next_state <= FETCH;
+        end case;
+    end case;
+  end process;
+end architecture rtl;
 
     
    
