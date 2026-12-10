@@ -4,7 +4,7 @@ use ieee.numeric_std.all;
 
 entity Top_Level is 
   generic (
-    PERIODO_CICLOS : positive := 50_000_000 -- MODIFICADO: ciclos de reloj por fase del temporizador (50 MHz -> 1 s); en simulación se reduce
+    PERIODO_CICLOS : positive := 50_000_000 
   );
   port (
     clk            : in  std_logic; 
@@ -13,10 +13,11 @@ entity Top_Level is
     led_out        : out std_logic; -- Salida de iluminación
     ventilador_out : out std_logic; -- Salida de ventilación
     
-    debug_pc       : out std_logic_vector(7 downto 0); -- MODIFICADO: observación del PC
-    debug_ir       : out std_logic_vector(7 downto 0); -- MODIFICADO: observación del IR
-    debug_alu_res  : out std_logic_vector(7 downto 0); -- MODIFICADO: resultado de la ALU
-    debug_zero     : out std_logic                      -- MODIFICADO: bandera Zero de la ALU
+    debug_pc       : out std_logic_vector(7 downto 0); -- M
+ observación del PC
+    debug_ir       : out std_logic_vector(7 downto 0); -- observación del IR
+    debug_alu_res  : out std_logic_vector(7 downto 0); -- resultado de la ALU
+    debug_zero     : out std_logic                      --  bandera Zero de la ALU
   );
 end entity Top_Level;
 
@@ -100,4 +101,47 @@ component ram
       alu_op  : out std_logic_vector(2 downto 0)
     );
   end component;
+signal rst_reg     : std_logic_vector(3 downto 0) := (others => '1'); -- Registro de desplazamiento para el reset de encendido
+  signal rst_interno : std_logic; -- Reset filtrado y estable para uso interno
+  signal pc_out       : std_logic_vector(7 downto 0);
+  signal ir_out       : std_logic_vector(7 downto 0);
+  signal addr_reg     : std_logic_vector(7 downto 0); -- Registro intermedio: dirección o dato inmediato leído de la ROM
+  signal rom_data     : std_logic_vector(7 downto 0);
+  signal ram_data_out : std_logic_vector(7 downto 0);
+  signal ram_addr     : std_logic_vector(7 downto 0);
+  signal ram_data_in  : std_logic_vector(7 downto 0);
+  signal reg_out1     : std_logic_vector(7 downto 0);
+  signal reg_out2     : std_logic_vector(7 downto 0);
+  signal reg_din      : std_logic_vector(7 downto 0);
+  signal alu_result   : std_logic_vector(7 downto 0);
+  signal alu_zero     : std_logic; --  Zero de la ALU (solo debug)
+  signal bank_addr_w  : std_logic_vector(1 downto 0);
+  signal bank_addr_r1 : std_logic_vector(1 downto 0);
 
+  signal pc_inc  : std_logic;
+  signal pc_load : std_logic;
+  signal ir_en   : std_logic;
+  signal addr_en : std_logic;
+  signal reg_wen : std_logic;
+  signal reg_src : std_logic_vector(1 downto 0); -- 2 bits
+  signal ram_wen : std_logic;
+  signal alu_op  : std_logic_vector(2 downto 0);
+
+  constant ADDR_ENTRADA : std_logic_vector(7 downto 0) := x"FF"; 
+  constant ADDR_SALIDA  : std_logic_vector(7 downto 0) := x"FE"; 
+  constant ADDR_TEMP    : std_logic_vector(7 downto 0) := x"FD"; --  estado del temporizador
+
+  signal entrada_data : std_logic_vector(7 downto 0);
+  signal salida_reg   : std_logic_vector(7 downto 0);
+  signal mem_rdata    : std_logic_vector(7 downto 0); -- dato leído por LD (RAM o puertos)
+  signal is_io        : std_logic;                    -- '1' si addr_reg apunta a un periférico
+  signal ram_we_int   : std_logic;                    -- escritura de RAM ya filtrada
+  signal reg_a_zero   : std_logic;                    --  Ra = 0 (para JZ)
+
+  signal sw_sync1, sw_sync2 : std_logic_vector(2 downto 0) := (others => '0'); -- sincronizador de switches
+  signal modo          : std_logic;
+  signal switch_led    : std_logic;
+  signal switch_fan    : std_logic;
+
+  signal contador_auto : unsigned(27 downto 0);
+  signal fase_auto     : std_logic; -- MODIFICADO: de 2 bits a 1 bit (fase del temporizador)
