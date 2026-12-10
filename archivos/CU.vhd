@@ -12,9 +12,21 @@ entity CU is
     alu_op  : out std_logic_vector(2 downto 0) 
   );
 end entity CU;
-ARCHITECTURE behave OF CU IS
-    type state_type is (FETCH, DECODE, FETCH_ADDR, EXECUTE);
-    SIGNAL current_state, next_state : state_type;
+architecture rtl of CU is
+ 
+  type state_type is (FETCH, DECODE, FETCH_ADDR, EXECUTE);
+  signal state, next_state : state_type;
+
+  constant OPC_AND : std_logic_vector(3 downto 0) := x"0";
+  constant OPC_LD  : std_logic_vector(3 downto 0) := x"1";
+  constant OPC_ST  : std_logic_vector(3 downto 0) := x"2";
+  constant OPC_ADD : std_logic_vector(3 downto 0) := x"3";
+  constant OPC_SUB : std_logic_vector(3 downto 0) := x"4";
+  constant OPC_OR  : std_logic_vector(3 downto 0) := x"6";
+  constant OPC_NOT : std_logic_vector(3 downto 0) := x"7";
+  constant OPC_JMP : std_logic_vector(3 downto 0) := x"8";
+  constant OPC_JZ  : std_logic_vector(3 downto 0) := x"9"; 
+  constant OPC_LDI : std_logic_vector(3 downto 0) := x"A"; 
 BEGIN
     
     PROCESS (clk, rst_n)
@@ -26,7 +38,7 @@ BEGIN
         END IF;
     END PROCESS;
 
-    -- Lógica combinacional de próximo estado y salidas de control
+    
     PROCESS (current_state, opcode)
     BEGIN
         -- Valores por defecto en cada ciclo para evitar latches
